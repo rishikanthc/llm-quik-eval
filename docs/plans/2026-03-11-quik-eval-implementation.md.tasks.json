@@ -1,23 +1,23 @@
 {
   "planPath": "docs/plans/2026-03-11-quik-eval-implementation.md",
   "tasks": [
-    {"id": 0, "subject": "Task 0: Project Scaffolding", "status": "pending"},
-    {"id": 1, "subject": "Task 1: Backend Core Models & Config", "status": "pending", "blockedBy": [0]},
-    {"id": 2, "subject": "Task 2: llama.cpp Client", "status": "pending", "blockedBy": [1]},
-    {"id": 3, "subject": "Task 3: GBNF Grammar Builders", "status": "pending", "blockedBy": [1]},
-    {"id": 4, "subject": "Task 4: Scoring Functions", "status": "pending", "blockedBy": [1]},
-    {"id": 5, "subject": "Task 5: Eval Categories — Structured Output & Information Extraction", "status": "pending", "blockedBy": [3, 4]},
-    {"id": 6, "subject": "Task 6: Eval Categories — Instruction Following & Arithmetic", "status": "pending", "blockedBy": [3, 4]},
-    {"id": 7, "subject": "Task 7: Eval Categories — Code Generation & Table Query", "status": "pending", "blockedBy": [3, 4]},
-    {"id": 8, "subject": "Task 8: Eval Categories — Retrieval, Tool Selection, Formatting", "status": "pending", "blockedBy": [3, 4]},
-    {"id": 9, "subject": "Task 9: Category Registry & Eval Engine", "status": "pending", "blockedBy": [2, 5, 6, 7, 8]},
-    {"id": 10, "subject": "Task 10: FastAPI Routes & WebSocket", "status": "pending", "blockedBy": [9]},
-    {"id": 11, "subject": "Task 11: Frontend — Types, WebSocket Hook, Global Styles", "status": "pending", "blockedBy": [0]},
-    {"id": 12, "subject": "Task 12: Frontend — Setup Screen Components", "status": "pending", "blockedBy": [11]},
-    {"id": 13, "subject": "Task 13: Frontend — EvalRunner & LiveStats Components", "status": "pending", "blockedBy": [11]},
-    {"id": 14, "subject": "Task 14: Frontend — Results Screen", "status": "pending", "blockedBy": [11]},
-    {"id": 15, "subject": "Task 15: Frontend — App Shell & Screen Navigation", "status": "pending", "blockedBy": [12, 13, 14]},
-    {"id": 16, "subject": "Task 16: Integration Testing & Polish", "status": "pending", "blockedBy": [10, 15]}
+    {"id": 0, "subject": "Task 0: Project Scaffolding", "status": "completed", "lastUpdated": "2026-03-11T12:00:00Z"},
+    {"id": 1, "subject": "Task 1: Backend Core Models & Config", "status": "completed", "blockedBy": [0], "lastUpdated": "2026-03-11T12:00:00Z"},
+    {"id": 2, "subject": "Task 2: llama.cpp Client", "status": "completed", "blockedBy": [1], "lastUpdated": "2026-03-11T12:00:00Z"},
+    {"id": 3, "subject": "Task 3: GBNF Grammar Builders", "status": "completed", "blockedBy": [1], "lastUpdated": "2026-03-11T12:00:00Z"},
+    {"id": 4, "subject": "Task 4: Scoring Functions", "status": "completed", "blockedBy": [1], "lastUpdated": "2026-03-11T12:00:00Z"},
+    {"id": 5, "subject": "Task 5: Eval Categories — Structured Output & Information Extraction", "status": "completed", "blockedBy": [3, 4], "lastUpdated": "2026-03-11T13:00:00Z"},
+    {"id": 6, "subject": "Task 6: Eval Categories — Instruction Following & Arithmetic", "status": "completed", "blockedBy": [3, 4], "lastUpdated": "2026-03-11T13:00:00Z"},
+    {"id": 7, "subject": "Task 7: Eval Categories — Code Generation & Table Query", "status": "completed", "blockedBy": [3, 4], "lastUpdated": "2026-03-11T13:00:00Z"},
+    {"id": 8, "subject": "Task 8: Eval Categories — Retrieval, Tool Selection, Formatting", "status": "completed", "blockedBy": [3, 4], "lastUpdated": "2026-03-11T13:30:00Z"},
+    {"id": 9, "subject": "Task 9: Category Registry & Eval Engine", "status": "completed", "blockedBy": [2, 5, 6, 7, 8], "lastUpdated": "2026-03-11T14:00:00Z"},
+    {"id": 10, "subject": "Task 10: FastAPI Routes & WebSocket", "status": "completed", "blockedBy": [9], "lastUpdated": "2026-03-11T14:00:00Z"},
+    {"id": 11, "subject": "Task 11: Frontend — Types, WebSocket Hook, Global Styles", "status": "completed", "blockedBy": [0], "lastUpdated": "2026-03-11T12:00:00Z"},
+    {"id": 12, "subject": "Task 12: Frontend — Setup Screen Components", "status": "completed", "blockedBy": [11], "lastUpdated": "2026-03-11T12:00:00Z"},
+    {"id": 13, "subject": "Task 13: Frontend — EvalRunner & LiveStats Components", "status": "completed", "blockedBy": [11], "lastUpdated": "2026-03-11T12:00:00Z"},
+    {"id": 14, "subject": "Task 14: Frontend — Results Screen", "status": "completed", "blockedBy": [11], "lastUpdated": "2026-03-11T12:00:00Z"},
+    {"id": 15, "subject": "Task 15: Frontend — App Shell & Screen Navigation", "status": "completed", "blockedBy": [12, 13, 14], "lastUpdated": "2026-03-11T13:30:00Z"},
+    {"id": 16, "subject": "Task 16: Integration Testing & Polish", "status": "completed", "blockedBy": [10, 15], "lastUpdated": "2026-03-11T14:00:00Z"}
   ],
-  "lastUpdated": "2026-03-11T11:45:00Z"
+  "lastUpdated": "2026-03-11T14:00:00Z"
 }
