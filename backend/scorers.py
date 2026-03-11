@@ -145,10 +145,16 @@ def score_code_execution(response: str, test_code: str) -> TaskScore:
             passed = result.returncode == 0
             return TaskScore(
                 score=1.0 if passed else 0.0,
-                details={"stdout": result.stdout[:500], "stderr": result.stderr[:500], "returncode": result.returncode},
+                details={
+                    "extracted_code": code,
+                    "test_code": test_code,
+                    "stdout": result.stdout[:500],
+                    "stderr": result.stderr[:500],
+                    "returncode": result.returncode,
+                },
             )
         except subprocess.TimeoutExpired:
-            return TaskScore(score=0.0, details={"timeout": True})
+            return TaskScore(score=0.0, details={"timeout": True, "extracted_code": code, "test_code": test_code})
         finally:
             os.unlink(f.name)
 

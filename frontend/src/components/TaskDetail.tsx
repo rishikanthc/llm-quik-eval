@@ -11,6 +11,26 @@ export function TaskDetail({ result }: Props) {
     : result.score.score >= 0.5 ? 'var(--warning)'
     : 'var(--error)';
 
+  const details = result.score.details || {};
+  const isCodeGen = 'extracted_code' in details || 'test_code' in details;
+
+  const labelStyle: React.CSSProperties = {
+    fontSize: '0.6875rem', textTransform: 'uppercase', letterSpacing: '0.1em',
+    color: 'var(--text-secondary)', marginBottom: 4,
+  };
+  const codeBlockStyle: React.CSSProperties = {
+    padding: 12, background: 'var(--surface)', fontSize: '0.8125rem',
+    fontFamily: 'ui-monospace, monospace', lineHeight: 1.5,
+    whiteSpace: 'pre-wrap', wordBreak: 'break-word', maxHeight: 200, overflow: 'auto',
+  };
+
+  const formatResponse = (r: TaskResult) => {
+    try { return JSON.stringify(JSON.parse(r.response), null, 2); } catch { return r.response; }
+  };
+  const formatExpected = (r: TaskResult) => {
+    try { return JSON.stringify(JSON.parse(r.expected), null, 2); } catch { return r.expected; }
+  };
+
   return (
     <div style={{ padding: '16px 0', borderTop: '1px solid #F0F0EF' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 }}>
@@ -37,28 +57,51 @@ export function TaskDetail({ result }: Props) {
         </pre>
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginTop: 8 }}>
-        <div>
-          <p style={{ fontSize: '0.6875rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-secondary)', marginBottom: 4 }}>Response</p>
-          <pre style={{
-            padding: 12, background: 'var(--surface)', fontSize: '0.8125rem',
-            fontFamily: 'ui-monospace, monospace', lineHeight: 1.5,
-            whiteSpace: 'pre-wrap', wordBreak: 'break-word', maxHeight: 200, overflow: 'auto',
-          }}>
-            {result.response}
-          </pre>
+      {isCodeGen ? (
+        <div style={{ marginTop: 8 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+            <div>
+              <p style={labelStyle}>Generated Code</p>
+              <pre style={codeBlockStyle}>
+                {details.extracted_code as string || result.response}
+              </pre>
+            </div>
+            <div>
+              <p style={labelStyle}>Test Assertions</p>
+              <pre style={codeBlockStyle}>
+                {details.test_code as string || result.expected}
+              </pre>
+            </div>
+          </div>
+          {(details.stdout || details.stderr) && (
+            <div style={{ marginTop: 12 }}>
+              <p style={labelStyle}>Execution Output</p>
+              <pre style={{
+                ...codeBlockStyle,
+                background: result.score.score >= 0.8 ? '#F0FDF4' : '#FEF2F2',
+              }}>
+                {details.stdout as string || ''}{details.stderr ? `\n${details.stderr}` : ''}
+                {details.returncode !== undefined && `\nexit code: ${details.returncode}`}
+              </pre>
+            </div>
+          )}
         </div>
-        <div>
-          <p style={{ fontSize: '0.6875rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-secondary)', marginBottom: 4 }}>Expected</p>
-          <pre style={{
-            padding: 12, background: 'var(--surface)', fontSize: '0.8125rem',
-            fontFamily: 'ui-monospace, monospace', lineHeight: 1.5,
-            whiteSpace: 'pre-wrap', wordBreak: 'break-word', maxHeight: 200, overflow: 'auto',
-          }}>
-            {result.expected}
-          </pre>
+      ) : (
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginTop: 8 }}>
+          <div>
+            <p style={labelStyle}>Response</p>
+            <pre style={codeBlockStyle}>
+              {formatResponse(result)}
+            </pre>
+          </div>
+          <div>
+            <p style={labelStyle}>Expected</p>
+            <pre style={codeBlockStyle}>
+              {formatExpected(result)}
+            </pre>
+          </div>
         </div>
-      </div>
+      )}
 
       <div style={{
         display: 'flex', gap: 24, marginTop: 8,
