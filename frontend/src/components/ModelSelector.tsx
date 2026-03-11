@@ -20,7 +20,7 @@ export function ModelSelector({ value, onChange }: Props) {
           onChange(data.models[0].id);
         }
       })
-      .catch(e => setError('Failed to load models'))
+      .catch(_e => setError('Failed to load models'))
       .finally(() => setLoading(false));
   }, []);
 

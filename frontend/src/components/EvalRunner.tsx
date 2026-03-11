@@ -17,7 +17,7 @@ interface Props {
 }
 
 export function EvalRunner({
-  currentCategory, currentTask, currentTaskIndex, totalTasks, completedTasks,
+  currentCategory, currentTask, currentTaskIndex: _currentTaskIndex, totalTasks, completedTasks,
   streamOutput, tokensPerSec, latencyMs, tokensGenerated, elapsed,
   categoryProgress, onCancel,
 }: Props) {
