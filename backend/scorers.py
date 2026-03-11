@@ -159,3 +159,84 @@ def score_string_match(response: str, expected: str) -> TaskScore:
     norm_exp = re.sub(r'\s+', ' ', expected.strip())
     match = norm_resp == norm_exp
     return TaskScore(score=1.0 if match else 0.0)
+
+
+def _normalize_json_types(obj):
+    """Recursively normalize JSON types for comparison.
+    Converts numeric strings to numbers where possible so that
+    '1' and 1 are treated as equivalent (common with CSV-to-JSON).
+    """
+    if isinstance(obj, dict):
+        return {k: _normalize_json_types(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_normalize_json_types(v) for v in obj]
+    if isinstance(obj, str):
+        # Try to parse as number for flexible comparison
+        try:
+            if "." in obj or "e" in obj.lower():
+                return float(obj)
+            return int(obj)
+        except ValueError:
+            return obj
+    return obj
+
+
+def score_json_semantic(response: str, expected: str, normalize_types: bool = False) -> TaskScore:
+    """Parse both as JSON and compare structurally.
+    Handles whitespace, formatting, key ordering differences.
+    If normalize_types=True, numeric strings are coerced to numbers.
+    """
+    try:
+        actual_obj = json.loads(response)
+    except (json.JSONDecodeError, TypeError):
+        return TaskScore(score=0.0, details={"parse_error": "response"})
+    try:
+        expected_obj = json.loads(expected)
+    except (json.JSONDecodeError, TypeError):
+        return TaskScore(score=0.0, details={"parse_error": "expected"})
+
+    if normalize_types:
+        actual_obj = _normalize_json_types(actual_obj)
+        expected_obj = _normalize_json_types(expected_obj)
+
+    match = actual_obj == expected_obj
+    return TaskScore(score=1.0 if match else 0.0, details={"match": match})
+
+
+def score_csv_match(response: str, expected: str) -> TaskScore:
+    """Parse both as CSV and compare cell-by-cell.
+    Handles quoting style differences (quoted vs unquoted cells).
+    """
+    import csv
+    import io
+
+    def parse_csv(text: str) -> list[list[str]]:
+        reader = csv.reader(io.StringIO(text.strip()))
+        return [row for row in reader]
+
+    try:
+        actual_rows = parse_csv(response)
+        expected_rows = parse_csv(expected)
+    except Exception:
+        return TaskScore(score=0.0, details={"parse_error": True})
+
+    if len(actual_rows) != len(expected_rows):
+        return TaskScore(score=0.0, details={
+            "row_count_mismatch": True,
+            "actual_rows": len(actual_rows),
+            "expected_rows": len(expected_rows),
+        })
+
+    total_cells = 0
+    matching_cells = 0
+    for a_row, e_row in zip(actual_rows, expected_rows):
+        max_len = max(len(a_row), len(e_row))
+        for i in range(max_len):
+            total_cells += 1
+            a_cell = a_row[i].strip() if i < len(a_row) else ""
+            e_cell = e_row[i].strip() if i < len(e_row) else ""
+            if a_cell == e_cell:
+                matching_cells += 1
+
+    score = matching_cells / total_cells if total_cells > 0 else 0.0
+    return TaskScore(score=score, details={"matching_cells": matching_cells, "total_cells": total_cells})

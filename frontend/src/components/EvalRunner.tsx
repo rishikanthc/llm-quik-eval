@@ -69,13 +69,27 @@ export function EvalRunner({
         <p style={{ fontSize: '1.125rem' }}>{currentTask}</p>
       </div>
 
-      {/* Live stats */}
-      <LiveStats
-        tokensPerSec={tokensPerSec}
-        latencyMs={latencyMs}
-        tokensGenerated={tokensGenerated}
-        elapsed={elapsed}
-      />
+      {/* Live stats + Cancel */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <LiveStats
+          tokensPerSec={tokensPerSec}
+          latencyMs={latencyMs}
+          tokensGenerated={tokensGenerated}
+          elapsed={elapsed}
+        />
+        <button
+          onClick={onCancel}
+          style={{
+            padding: '8px 24px',
+            fontSize: '0.875rem',
+            color: 'var(--error)',
+            border: '1px solid var(--error)',
+            flexShrink: 0,
+          }}
+        >
+          Cancel
+        </button>
+      </div>
 
       {/* Streaming output */}
       <pre ref={outputRef} style={{
@@ -110,20 +124,6 @@ export function EvalRunner({
           </span>
         ))}
       </div>
-
-      {/* Cancel */}
-      <button
-        onClick={onCancel}
-        style={{
-          marginTop: 32,
-          padding: '8px 24px',
-          fontSize: '0.875rem',
-          color: 'var(--error)',
-          border: '1px solid var(--error)',
-        }}
-      >
-        Cancel
-      </button>
     </div>
   );
 }

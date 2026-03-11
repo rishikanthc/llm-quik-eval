@@ -5,7 +5,7 @@ import json
 from categories.base import EvalCategory, EvalTask
 from grammars import csv_output, json_flexible_object
 from models import TaskScore
-from scorers import score_string_match
+from scorers import score_json_semantic, score_csv_match
 
 SYSTEM_PROMPT = (
     "You are a helpful assistant that transforms data between formats. "
@@ -115,7 +115,7 @@ class FormattingCategory(EvalCategory):
                     "2,Notebook,30\n"
                     "3,Eraser,100"
                 ),
-                expected_output='{"records": [{"id": "1", "item": "Pencil", "quantity": "50"}, {"id": "2", "item": "Notebook", "quantity": "30"}, {"id": "3", "item": "Eraser", "quantity": "100"}]}',
+                expected_output='{"records": [{"id": 1, "item": "Pencil", "quantity": 50}, {"id": 2, "item": "Notebook", "quantity": 30}, {"id": 3, "item": "Eraser", "quantity": 100}]}',
                 system_prompt=SYSTEM_PROMPT,
                 metadata={"grammar_type": "json"},
             ),
@@ -172,4 +172,6 @@ class FormattingCategory(EvalCategory):
         return json_flexible_object()
 
     def score(self, task: EvalTask, response: str) -> TaskScore:
-        return score_string_match(response, task.expected_output)
+        if task.metadata["grammar_type"] == "json":
+            return score_json_semantic(response, task.expected_output, normalize_types=True)
+        return score_csv_match(response, task.expected_output)
