@@ -69,8 +69,26 @@ export function EvalRunner({
         <p style={{ fontSize: '1.125rem' }}>{currentTask}</p>
       </div>
 
+      {/* Category progress */}
+      <div style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: 16,
+        marginBottom: 24,
+        fontSize: '0.8125rem',
+      }}>
+        {Object.entries(categoryProgress).map(([cat, prog]) => (
+          <span key={cat} style={{
+            color: prog.score !== undefined ? 'var(--success)' : 'var(--text-secondary)',
+          }}>
+            {prog.score !== undefined ? '\u2713' : '\u00b7'} {cat.replace(/_/g, ' ')}
+            {prog.score !== undefined && ` ${(prog.score * 100).toFixed(0)}%`}
+          </span>
+        ))}
+      </div>
+
       {/* Live stats + Cancel */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
         <LiveStats
           tokensPerSec={tokensPerSec}
           latencyMs={latencyMs}
@@ -91,9 +109,8 @@ export function EvalRunner({
         </button>
       </div>
 
-      {/* Streaming output */}
+      {/* Streaming output — nothing below this */}
       <pre ref={outputRef} style={{
-        marginTop: 24,
         padding: 24,
         background: 'var(--surface)',
         fontSize: '0.875rem',
@@ -106,24 +123,6 @@ export function EvalRunner({
       }}>
         {streamOutput || <span style={{ color: 'var(--text-secondary)' }}>Waiting for response...</span>}
       </pre>
-
-      {/* Category progress */}
-      <div style={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        gap: 16,
-        marginTop: 32,
-        fontSize: '0.8125rem',
-      }}>
-        {Object.entries(categoryProgress).map(([cat, prog]) => (
-          <span key={cat} style={{
-            color: prog.score !== undefined ? 'var(--success)' : 'var(--text-secondary)',
-          }}>
-            {prog.score !== undefined ? '\u2713' : '\u00b7'} {cat.replace(/_/g, ' ')}
-            {prog.score !== undefined && ` ${(prog.score * 100).toFixed(0)}%`}
-          </span>
-        ))}
-      </div>
     </div>
   );
 }
