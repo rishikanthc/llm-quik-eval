@@ -19,7 +19,7 @@ def json_object(*fields: tuple[str, str]) -> str:
     field_list = ' "," ws '.join(parts)
     return f"""\
 root ::= "{{" ws {field_list} ws "}}"
-ws ::= [ \\t\\n]*
+ws ::= [ \\t]?
 string ::= "\\"" ([^"\\\\] | "\\\\" .)* "\\""
 number ::= "-"? [0-9]+ ("." [0-9]+)? ([eE] [+-]? [0-9]+)?
 integer ::= "-"? [0-9]+
@@ -51,7 +51,7 @@ def json_tool_call() -> str:
     """GBNF for {"tool": "<string>", "arguments": {<any key-value pairs>}}"""
     return """\
 root ::= "{" ws "\\"tool\\"" ws ":" ws string ws "," ws "\\"arguments\\"" ws ":" ws object ws "}"
-ws ::= [ \\t\\n]*
+ws ::= [ \\t]?
 string ::= "\\"" ([^"\\\\] | "\\\\" .)* "\\""
 number ::= "-"? [0-9]+ ("." [0-9]+)?
 integer ::= "-"? [0-9]+
@@ -67,7 +67,7 @@ def json_word_list() -> str:
     """GBNF for {"words": ["word1", ...], "count": N}"""
     return """\
 root ::= "{" ws "\\"words\\"" ws ":" ws array ws "," ws "\\"count\\"" ws ":" ws integer ws "}"
-ws ::= [ \\t\\n]*
+ws ::= [ \\t]?
 string ::= "\\"" ([^"\\\\] | "\\\\" .)* "\\""
 integer ::= "-"? [0-9]+
 array ::= "[" ws (string ("," ws string)*)? ws "]"
@@ -78,7 +78,7 @@ def json_lines_list() -> str:
     """GBNF for {"lines": ["line1", ...], "count": N}"""
     return """\
 root ::= "{" ws "\\"lines\\"" ws ":" ws array ws "," ws "\\"count\\"" ws ":" ws integer ws "}"
-ws ::= [ \\t\\n]*
+ws ::= [ \\t]?
 string ::= "\\"" ([^"\\\\] | "\\\\" .)* "\\""
 integer ::= "-"? [0-9]+
 array ::= "[" ws (string ("," ws string)*)? ws "]"
@@ -98,7 +98,7 @@ def json_flexible_object() -> str:
     """GBNF for any valid JSON object."""
     return """\
 root ::= object
-ws ::= [ \\t\\n]*
+ws ::= [ \\t]?
 string ::= "\\"" ([^"\\\\] | "\\\\" .)* "\\""
 number ::= "-"? [0-9]+ ("." [0-9]+)? ([eE] [+-]? [0-9]+)?
 boolean ::= "true" | "false"

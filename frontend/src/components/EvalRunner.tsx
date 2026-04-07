@@ -12,14 +12,15 @@ interface Props {
   latencyMs: number;
   tokensGenerated: number;
   elapsed: number;
-  categoryProgress: Record<string, { done: number; total: number; score?: number }>;
+  categoryProgress: Record<string, { done: number; total: number; skipped: number; score?: number }>;
+  onSkip: () => void;
   onCancel: () => void;
 }
 
 export function EvalRunner({
-  currentCategory, currentTask, currentTaskIndex: _currentTaskIndex, totalTasks, completedTasks,
+  currentCategory, currentTask, currentTaskIndex, totalTasks, completedTasks,
   streamOutput, tokensPerSec, latencyMs, tokensGenerated, elapsed,
-  categoryProgress, onCancel,
+  categoryProgress, onSkip, onCancel,
 }: Props) {
   const outputRef = useRef<HTMLPreElement>(null);
 
@@ -66,7 +67,10 @@ export function EvalRunner({
         }}>
           {currentCategory.replace(/_/g, ' ')}
         </p>
-        <p style={{ fontSize: '1.125rem' }}>{currentTask}</p>
+        <p style={{ fontSize: '1.125rem', marginBottom: 6 }}>{currentTask}</p>
+        <p style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
+          Task {currentTaskIndex + 1} of {categoryProgress[currentCategory]?.total ?? 0} in this category
+        </p>
       </div>
 
       {/* Category progress */}
@@ -81,13 +85,14 @@ export function EvalRunner({
           <span key={cat} style={{
             color: prog.score !== undefined ? 'var(--success)' : 'var(--text-secondary)',
           }}>
-            {prog.score !== undefined ? '\u2713' : '\u00b7'} {cat.replace(/_/g, ' ')}
-            {prog.score !== undefined && ` ${(prog.score * 100).toFixed(0)}%`}
+            {prog.score !== undefined ? '\u2713' : '\u00b7'} {cat.replace(/_/g, ' ')} {prog.done}/{prog.total}
+            {prog.skipped > 0 && `, ${prog.skipped} skipped`}
+            {prog.score !== undefined && `, ${(prog.score * 100).toFixed(0)}%`}
           </span>
         ))}
       </div>
 
-      {/* Live stats + Cancel */}
+      {/* Live stats + controls */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
         <LiveStats
           tokensPerSec={tokensPerSec}
@@ -95,18 +100,31 @@ export function EvalRunner({
           tokensGenerated={tokensGenerated}
           elapsed={elapsed}
         />
-        <button
-          onClick={onCancel}
-          style={{
-            padding: '8px 24px',
-            fontSize: '0.875rem',
-            color: 'var(--error)',
-            border: '1px solid var(--error)',
-            flexShrink: 0,
-          }}
-        >
-          Cancel
-        </button>
+        <div style={{ display: 'flex', gap: 12, flexShrink: 0 }}>
+          <button
+            onClick={onSkip}
+            style={{
+              padding: '8px 24px',
+              fontSize: '0.875rem',
+              color: 'var(--warning)',
+              border: '1px solid var(--warning)',
+            }}
+          >
+            Skip
+          </button>
+          <button
+            onClick={onCancel}
+            style={{
+              padding: '8px 24px',
+              fontSize: '0.875rem',
+              color: 'var(--error)',
+              border: '1px solid var(--error)',
+              flexShrink: 0,
+            }}
+          >
+            Cancel
+          </button>
+        </div>
       </div>
 
       {/* Streaming output — nothing below this */}

@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
+from typing import Optional
 
 
 @dataclass
@@ -19,7 +20,7 @@ class EvalCategory(ABC):
     def get_tasks(self) -> list[EvalTask]: ...
 
     @abstractmethod
-    def gbnf_grammar(self, task: EvalTask) -> str: ...
+    def gbnf_grammar(self, task: EvalTask) -> Optional[str]: ...
 
     @abstractmethod
     def score(self, task: EvalTask, response: str) -> "TaskScore": ...

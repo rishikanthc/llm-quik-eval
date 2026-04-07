@@ -23,7 +23,7 @@ interface RunProgress {
   tokensPerSec: number;
   latencyMs: number;
   tokensGenerated: number;
-  categoryProgress: Record<string, { done: number; total: number; score?: number }>;
+  categoryProgress: Record<string, { done: number; total: number; skipped: number; score?: number }>;
 }
 
 const INITIAL_PROGRESS: RunProgress = {
@@ -42,6 +42,7 @@ const INITIAL_PROGRESS: RunProgress = {
 function App() {
   const [screen, setScreen] = useState<AppScreen>("setup");
   const [model, setModel] = useState("");
+  const [systemPrompt, setSystemPrompt] = useState("");
   const [params, setParams] = useState<SamplingParams>(DEFAULT_PARAMS);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [evalResult, setEvalResult] = useState<EvalResult | null>(null);
@@ -98,6 +99,7 @@ function App() {
             catProg[msg.category] = {
               ...catProg[msg.category],
               done: catProg[msg.category].done + 1,
+              skipped: catProg[msg.category].skipped + (msg.skipped ? 1 : 0),
             };
           }
           return {
@@ -130,7 +132,7 @@ function App() {
     }
   }, []);
 
-  const { start, cancel } = useEvalWebSocket(onMessage);
+  const { start, cancel, skip } = useEvalWebSocket(onMessage);
 
   // Manage elapsed timer based on screen
   useEffect(() => {
@@ -158,11 +160,11 @@ function App() {
     setError("");
 
     // Build category progress map with totals
-    const catProg: Record<string, { done: number; total: number }> = {};
+    const catProg: Record<string, { done: number; total: number; skipped: number }> = {};
     let total = 0;
     for (const cat of categories) {
       if (selectedCategories.includes(cat.id)) {
-        catProg[cat.id] = { done: 0, total: cat.task_count };
+        catProg[cat.id] = { done: 0, total: cat.task_count, skipped: 0 };
         total += cat.task_count;
       }
     }
@@ -170,7 +172,7 @@ function App() {
     setProgress({ ...INITIAL_PROGRESS, totalTasks: total, categoryProgress: catProg });
     setEvalResult(null);
     setScreen("running");
-    start(model, selectedCategories, params);
+    start(model, selectedCategories, params, systemPrompt);
   };
 
   const handleCancel = () => {
@@ -211,6 +213,10 @@ function App() {
         )}
 
         <ModelSelector value={model} onChange={setModel} />
+
+        <div style={{ marginTop: 24 }}>
+          <SystemPromptEditor value={systemPrompt} onChange={setSystemPrompt} />
+        </div>
 
         {/* Category selection */}
         <div style={{ marginTop: 32 }}>
@@ -277,7 +283,7 @@ function App() {
           )}
         </div>
 
-        <SamplingConfig params={params} onChange={setParams} />
+        <SamplingConfig categories={categories} params={params} onChange={setParams} />
 
         <button
           onClick={handleStart}
@@ -326,6 +332,7 @@ function App() {
           tokensGenerated={progress.tokensGenerated}
           elapsed={elapsed}
           categoryProgress={progress.categoryProgress}
+          onSkip={skip}
           onCancel={handleCancel}
         />
       </div>
@@ -345,3 +352,56 @@ function App() {
 }
 
 export default App;
+
+function SystemPromptEditor({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div>
+      <button
+        onClick={() => setOpen(!open)}
+        style={{
+          fontSize: "0.75rem",
+          textTransform: "uppercase",
+          letterSpacing: "0.1em",
+          color: "var(--text-secondary)",
+          padding: 0,
+          display: "flex",
+          alignItems: "center",
+          gap: 8,
+        }}
+      >
+        <span style={{ fontSize: "0.6rem" }}>{open ? "\u25BC" : "\u25B6"}</span>
+        System Prompt
+      </button>
+      {open && (
+        <div style={{ marginTop: 12 }}>
+          <textarea
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder="Optional. If set, this will be prepended to each eval task's system prompt."
+            rows={6}
+            style={{
+              width: "100%",
+              padding: "12px 16px",
+              fontSize: "0.9375rem",
+              background: "var(--surface)",
+              border: "1px solid #E5E5E5",
+              color: "var(--text)",
+              outline: "none",
+              resize: "vertical",
+              fontFamily: "inherit",
+              lineHeight: 1.5,
+            }}
+          />
+        </div>
+      )}
+    </div>
+  );
+}

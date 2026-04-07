@@ -1,7 +1,7 @@
 import httpx
 import json
 import time
-from typing import AsyncGenerator
+from typing import AsyncGenerator, Optional
 from config import settings
 from models import SamplingParams
 
@@ -20,23 +20,25 @@ class LlamaClient:
         self,
         model: str,
         messages: list[dict],
-        grammar: str,
+        grammar: Optional[str],
         params: SamplingParams,
+        n_predict: int,
     ) -> AsyncGenerator[dict, None]:
         """Stream completion, yielding dicts with type: token|done."""
         body = {
             "model": model,
             "messages": messages,
             "stream": True,
-            "grammar": grammar,
             "temperature": params.temperature,
             "top_p": params.top_p,
             "top_k": params.top_k,
             "min_p": params.min_p,
             "repeat_penalty": params.repeat_penalty,
-            "n_predict": params.n_predict,
+            "n_predict": n_predict,
             "seed": params.seed,
         }
+        if grammar is not None:
+            body["grammar"] = grammar
         full_text = ""
         token_count = 0
         start = time.monotonic()

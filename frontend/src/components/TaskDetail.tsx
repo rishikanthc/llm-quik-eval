@@ -7,7 +7,7 @@ interface Props {
 
 export function TaskDetail({ result }: Props) {
   const [showPrompt, setShowPrompt] = useState(false);
-  const scoreColor = result.score.score >= 0.8 ? 'var(--success)'
+  const scoreColor = result.skipped ? 'var(--text-secondary)' : result.score.score >= 0.8 ? 'var(--success)'
     : result.score.score >= 0.5 ? 'var(--warning)'
     : 'var(--error)';
 
@@ -36,9 +36,15 @@ export function TaskDetail({ result }: Props) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 }}>
         <span style={{ fontSize: '0.875rem' }}>{result.task_name}</span>
         <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.875rem', color: scoreColor, fontWeight: 600 }}>
-          {(result.score.score * 100).toFixed(0)}%
+          {result.skipped ? 'Skipped' : `${(result.score.score * 100).toFixed(0)}%`}
         </span>
       </div>
+
+      {result.skipped && (
+        <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: 8 }}>
+          This task was skipped during the run and excluded from category scoring.
+        </p>
+      )}
 
       <button
         onClick={() => setShowPrompt(!showPrompt)}
@@ -73,7 +79,7 @@ export function TaskDetail({ result }: Props) {
               </pre>
             </div>
           </div>
-          {(details.stdout || details.stderr) && (
+          {(Boolean(details.stdout) || Boolean(details.stderr)) && (
             <div style={{ marginTop: 12 }}>
               <p style={labelStyle}>Execution Output</p>
               <pre style={{
@@ -81,7 +87,7 @@ export function TaskDetail({ result }: Props) {
                 background: result.score.score >= 0.8 ? '#F0FDF4' : '#FEF2F2',
               }}>
                 {details.stdout as string || ''}{details.stderr ? `\n${details.stderr}` : ''}
-                {details.returncode !== undefined && `\nexit code: ${details.returncode}`}
+                {details.returncode !== undefined && `\nexit code: ${String(details.returncode)}`}
               </pre>
             </div>
           )}

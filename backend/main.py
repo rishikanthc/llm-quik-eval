@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
@@ -54,11 +55,29 @@ async def eval_websocket(ws: WebSocket):
         model = msg["model"]
         categories = msg.get("categories", list(ALL_CATEGORIES.keys()))
         params = SamplingParams(**msg.get("samplingParams", {}))
+        user_system_prompt = msg.get("systemPrompt", "")
 
         async def on_event(event):
             await ws.send_json(event)
 
-        await engine.run_eval(model, categories, params, on_event)
+        async def receive_controls():
+            while True:
+                control = await ws.receive_json()
+                msg_type = control.get("type")
+                if msg_type == "skip_task":
+                    engine.skip_current()
+                elif msg_type == "cancel_eval":
+                    engine.cancel()
+
+        control_task = asyncio.create_task(receive_controls())
+        try:
+            await engine.run_eval(model, categories, params, user_system_prompt, on_event)
+        finally:
+            control_task.cancel()
+            try:
+                await control_task
+            except asyncio.CancelledError:
+                pass
 
     except WebSocketDisconnect:
         engine.cancel()

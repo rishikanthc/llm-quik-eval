@@ -1,4 +1,17 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+
+
+DEFAULT_CATEGORY_OUTPUT_BUDGETS = {
+    "structured_output": 192,
+    "information_extraction": 192,
+    "instruction_following": 256,
+    "arithmetic": 96,
+    "code_generation": 1536,
+    "table_query": 160,
+    "retrieval": 256,
+    "tool_selection": 224,
+    "formatting": 256,
+}
 
 
 class SamplingParams(BaseModel):
@@ -7,8 +20,8 @@ class SamplingParams(BaseModel):
     top_k: int = 40
     min_p: float = 0.05
     repeat_penalty: float = 1.1
-    n_predict: int = 512
     seed: int = 42
+    category_output_budgets: dict[str, int] = Field(default_factory=lambda: DEFAULT_CATEGORY_OUTPUT_BUDGETS.copy())
 
 
 class TaskScore(BaseModel):
@@ -24,6 +37,7 @@ class TaskResult(BaseModel):
     response: str
     expected: str
     score: TaskScore
+    skipped: bool = False
     tokens_per_sec: float = 0.0
     latency_ms: float = 0.0
     tokens_generated: int = 0

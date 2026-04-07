@@ -1,7 +1,9 @@
 """Deterministic scoring functions for eval tasks."""
+import ast
 import json
 import re
 import subprocess
+import sys
 import tempfile
 import os
 from models import TaskScore
@@ -122,15 +124,49 @@ def score_tool_selection(response: str, expected_tool: str, expected_args: dict)
         return TaskScore(score=0.0, details={"parse_error": True})
 
 
-def score_code_execution(response: str, test_code: str) -> TaskScore:
-    """Extract code from JSON {"code": "..."}, run tests via subprocess."""
-    try:
-        parsed = json.loads(response)
-        code = parsed.get("code", "")
-    except (json.JSONDecodeError, TypeError):
-        return TaskScore(score=0.0, details={"parse_error": True})
+def _extract_python_code(response: str) -> tuple[str, str]:
+    """Extract Python code from markdown fences, legacy JSON, or raw text."""
+    text = response.strip()
 
-    code = code.replace("\\n", "\n").replace("\\t", "\t").replace('\\"', '"')
+    fenced_blocks = re.findall(r"```(?:python)?\s*\n(.*?)```", text, flags=re.DOTALL | re.IGNORECASE)
+    if fenced_blocks:
+        return fenced_blocks[0].strip(), "markdown_fence"
+
+    try:
+        parsed = json.loads(text)
+        if isinstance(parsed, dict) and isinstance(parsed.get("code"), str):
+            return parsed["code"], "json_code_field"
+    except (json.JSONDecodeError, TypeError):
+        pass
+
+    match = re.search(r"(?ms)^\s*(def |class |from |import ).*$", text)
+    if match:
+        return text[match.start():].strip(), "raw_python"
+
+    return text, "raw_response"
+
+
+def score_code_execution(response: str, test_code: str) -> TaskScore:
+    """Extract code from markdown, raw Python, or legacy JSON and run tests."""
+    code, extraction_source = _extract_python_code(response)
+    if not code:
+        return TaskScore(score=0.0, details={"parse_error": True, "extraction_source": extraction_source})
+
+    try:
+        ast.parse(code)
+    except SyntaxError as exc:
+        return TaskScore(
+            score=0.0,
+            details={
+                "syntax_error": True,
+                "message": str(exc),
+                "line": exc.lineno,
+                "offset": exc.offset,
+                "extracted_code": code,
+                "test_code": test_code,
+                "extraction_source": extraction_source,
+            },
+        )
 
     full_code = code + "\n\n" + test_code
     with tempfile.NamedTemporaryFile(mode="w", suffix=".py", delete=False) as f:
@@ -138,7 +174,7 @@ def score_code_execution(response: str, test_code: str) -> TaskScore:
         f.flush()
         try:
             result = subprocess.run(
-                ["python3", f.name],
+                [sys.executable, f.name],
                 capture_output=True, text=True,
                 timeout=settings.code_exec_timeout,
             )
@@ -151,10 +187,19 @@ def score_code_execution(response: str, test_code: str) -> TaskScore:
                     "stdout": result.stdout[:500],
                     "stderr": result.stderr[:500],
                     "returncode": result.returncode,
+                    "extraction_source": extraction_source,
                 },
             )
         except subprocess.TimeoutExpired:
-            return TaskScore(score=0.0, details={"timeout": True, "extracted_code": code, "test_code": test_code})
+            return TaskScore(
+                score=0.0,
+                details={
+                    "timeout": True,
+                    "extracted_code": code,
+                    "test_code": test_code,
+                    "extraction_source": extraction_source,
+                },
+            )
         finally:
             os.unlink(f.name)
 

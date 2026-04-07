@@ -1,5 +1,4 @@
 from categories.base import EvalCategory, EvalTask
-from grammars import json_code
 from models import TaskScore
 from scorers import score_code_execution
 
@@ -14,8 +13,9 @@ class CodeGenerationCategory(EvalCategory):
 
     def get_tasks(self) -> list[EvalTask]:
         system = (
-            "You are a Python programmer. Write clean, correct Python code. "
-            "Respond with JSON containing your code."
+            "You are a Python programmer. Return only one fenced Markdown code block tagged "
+            "as python. Do not include explanations, prose, or example usage. "
+            "Only output the function definitions needed to solve the task."
         )
         return [
             # 1 — basic predicate
@@ -223,8 +223,8 @@ class CodeGenerationCategory(EvalCategory):
             ),
         ]
 
-    def gbnf_grammar(self, task: EvalTask) -> str:
-        return json_code()
+    def gbnf_grammar(self, task: EvalTask) -> None:
+        return None
 
     def score(self, task: EvalTask, response: str) -> TaskScore:
         return score_code_execution(response, task.metadata["test_code"])

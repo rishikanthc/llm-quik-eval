@@ -74,7 +74,11 @@ export function ResultsView({ result, onReset }: Props) {
 
       {/* Category cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 24 }}>
-        {result.category_results.map(cr => (
+        {result.category_results.map(cr => {
+          const skippedCount = cr.task_results.filter(tr => tr.skipped).length;
+          const scoredCount = cr.task_results.length - skippedCount;
+
+          return (
           <div key={cr.category}>
             <button
               onClick={() => setExpandedCat(expandedCat === cr.category ? null : cr.category)}
@@ -95,9 +99,14 @@ export function ResultsView({ result, onReset }: Props) {
               }}>
                 {(cr.score * 100).toFixed(0)}%
               </p>
+              <p style={{ marginTop: 8, fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                {scoredCount} scored
+                {skippedCount > 0 && `, ${skippedCount} skipped`}
+              </p>
             </button>
           </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* Expanded category detail */}
